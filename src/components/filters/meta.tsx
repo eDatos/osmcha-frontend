@@ -22,6 +22,11 @@ export class Meta extends React.PureComponent<MetaProps> {
 
     if (data?.value) {
       activeFilters = { ...activeFilters, ...data.value };
+    } else if (this.props.metaOf.length > 0) {
+      // EDATOS-5816: explicit "blank" selection. Set an empty sentinel (dropped on serialization and
+      // treated as "set" by the default logic) so clearing the filter STICKS instead of falling back
+      // to the default value, mirroring the date filter's empty-date sentinel.
+      activeFilters[this.props.metaOf[0]] = [{ label: "", value: "" }];
     }
 
     this.props.replaceFiltersState(activeFilters);

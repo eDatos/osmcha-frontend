@@ -78,6 +78,24 @@ export function appendDefaultDate(filters: any) {
   return result;
 }
 
+// EDATOS-5816: the default "Review Status" value (= checked=False, "Not Reviewed"). Shared by the
+// query-layer default (appendDefaultReviewStatus) and the filters panel display so both stay in sync,
+// exactly like the default "from" date (getDefaultFromDate).
+export const NOT_REVIEWED_FILTER = [{ label: "Not Reviewed", value: "False" }];
+
+export function appendDefaultReviewStatus(filters: any) {
+  // Default the changeset list to "Review Status = Not Reviewed" when the user hasn't set any
+  // review-status filter (neither 'checked' nor 'harmful'), mirroring appendDefaultDate. The panel
+  // shows this same default as the selected value, so it never applies invisibly.
+  if (filters && !("checked" in filters) && !("harmful" in filters)) {
+    return {
+      ...filters,
+      checked: NOT_REVIEWED_FILTER,
+    };
+  }
+  return filters;
+}
+
 function getString(input: any): string {
   if (typeof input === "object") {
     return JSON.stringify(input);

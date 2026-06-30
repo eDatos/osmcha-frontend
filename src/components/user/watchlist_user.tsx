@@ -1,4 +1,5 @@
 import React from "react";
+import { apiOSM } from "../../config/constants.ts";
 import { handleResponse } from "../../network/request.ts";
 import { Button } from "../button.tsx";
 
@@ -37,7 +38,7 @@ export class WatchListUser extends React.Component<
   };
   fetchUsername = async () => {
     const res = await fetch(
-      `https://www.openstreetmap.org/api/0.6/changesets.json?display_name=${this.state.username}`,
+      `${apiOSM}/changesets.json?display_name=${this.state.username}`,
     );
     const data = await handleResponse<any>(res);
     try {
@@ -48,9 +49,7 @@ export class WatchListUser extends React.Component<
   };
 
   fetchUid = async (uid: string) => {
-    const res = await fetch(
-      `https://www.openstreetmap.org/api/0.6/user/${uid}.json`,
-    );
+    const res = await fetch(`${apiOSM}/user/${uid}.json`);
     return handleResponse<any>(res);
   };
 

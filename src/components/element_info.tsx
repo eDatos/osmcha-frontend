@@ -5,7 +5,6 @@ import { osmUrl } from "../config/constants.ts";
 import { useAuth } from "../hooks/useAuth.ts";
 import { flagFeature, unflagFeature } from "../network/changeset.ts";
 import { Button } from "./button.tsx";
-import { Dropdown } from "./dropdown.tsx";
 import { TagValue } from "./tag_value.tsx";
 
 interface ElementInfoProps {
@@ -47,32 +46,18 @@ function ElementInfo({
     actionPhrase = "unknown action";
   }
 
-  // Get a 'lon' or 'lat' (the key argument specifies which) representing position
-  // of the selected feature/action.
-  // TODO: it would be more correct to convert the feature to GeoJSON and then
-  // find its centroid or bounding box center.
-  const getCoord = (key: string) => {
-    return (
-      action.new?.[key] || // point
-      action.new?.nodes?.at(0)?.[key] || // added, modified line/area
-      action.old?.nodes?.at(0)?.[key] || // deleted line/area
-      action.new?.members?.at(0)?.[key] || // relation point, then line/area
-      action.new?.members?.at(0)?.nodes?.at(0)?.[key] ||
-      action.old?.members?.at(0)?.[key] ||
-      action.old?.members?.at(0)?.nodes?.at(0)?.[key]
-    );
-  };
-
   return (
     <div className="element-info">
       <h2>
-        <a href={`https://www.openstreetmap.org/${id}`}>{id}</a>
+        <a href={`${osmUrl}/${id}`} target="_blank" rel="noopener noreferrer">
+          {id}
+        </a>
         {" was "}
         {actionPhrase}
       </h2>
       <menu>
-        <HistoryDropdown id={id} />
-        <OpenInDropdown id={id} lat={getCoord("lat")} lng={getCoord("lon")} />
+        <HistoryButton id={id} />
+        <OpenInButton id={id} />
         <FlagButton
           changeset={changeset}
           changesetId={changesetId}
@@ -95,90 +80,40 @@ function ElementInfo({
 
 export default ElementInfo;
 
-function HistoryDropdown({ id }: { id: string }) {
-  const options = [
-    {
-      label: "OSM",
-      href: `https://www.openstreetmap.org/${id}/history`,
-    },
-    {
-      label: "Deep History",
-      href: `https://osmlab.github.io/osm-deep-history/#/${id}`,
-    },
-    {
-      label: "PeWu",
-      href: `https://pewu.github.io/osm-history/#/${id}`,
-    },
-  ];
+const menuButtonClasses =
+  "mx3 btn btn--s border border--1 border--darken5 border--darken25-on-hover round bg-darken10 bg-darken5-on-hover color-gray transition";
 
-  return <Dropdown display="History" options={options} />;
+// EDATOS-5816: the element "History" selector is replaced by a single button that always points
+// to the element history on the OWN OSM instance (osmUrl), instead of the public OSM / external
+// history viewers.
+function HistoryButton({ id }: { id: string }) {
+  return (
+    <a
+      href={`${osmUrl}/${id}/history`}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="View element history on OSM"
+      className={menuButtonClasses}
+    >
+      History
+    </a>
+  );
 }
 
-/*
- * Convert a slashed element ID (like way/123456) to minimal form (w123456)
- */
-function idToMinimalForm(id: string) {
-  const [type, num] = id.split("/");
-  return `${type[0]}${num}`;
-}
-
-function OpenInDropdown({
-  id,
-  lat,
-  lng,
-}: {
-  id: string;
-  lat: number;
-  lng: number;
-}) {
-  let options = [
-    {
-      label: "OSM",
-      href: `https://www.openstreetmap.org/${id}`,
-    },
-    {
-      label: "iD",
-      href: `https://www.openstreetmap.org/edit?editor=id&${id.replace("/", "=")}`,
-    },
-    {
-      label: "JOSM",
-      href: `http://127.0.0.1:8111/load_object?new_layer=true&objects=${idToMinimalForm(id)}`,
-    },
-    {
-      label: "Level0",
-      href: `http://level0.osmz.ru/?url=${id}`,
-    },
-    {
-      label: "RapiD",
-      href: `https://rapideditor.org/edit#id=${idToMinimalForm(id)}`,
-    },
-  ];
-
-  // TODO: for now we've added Mapillary and Panoramax to the "Open In" list,
-  // but this is a bit confusing since really it's just viewing the location of
-  // the feature (not editing the feature, like the other options). We should
-  // split this out into a separate menu - maybe "View in" and "Edit in".
-  if (lat && lng) {
-    options = [
-      ...options,
-      {
-        label: "Mapillary",
-        href: `https://www.mapillary.com/app/?lat=${lat}&lng=${lng}&z=16`,
-      },
-      {
-        label: "Panoramax",
-        href: `https://api.panoramax.xyz/?focus=map&map=16/${lat}/${lng}`,
-      },
-    ];
-  } else {
-    console.info(
-      "OpenInDropdown: lat, lng missing; cannot add Mapillary link",
-      lat,
-      lng,
-    );
-  }
-
-  return <Dropdown display="Open in" options={options} />;
+// EDATOS-5816: the element "Open in" selector is replaced by a single "Edit" button that opens the
+// element in the iD editor of the OWN OSM instance (osmUrl).
+function OpenInButton({ id }: { id: string }) {
+  return (
+    <a
+      href={`${osmUrl}/edit?editor=id&${id.replace("/", "=")}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Edit element in iD"
+      className={menuButtonClasses}
+    >
+      Edit
+    </a>
+  );
 }
 
 function FlagButton({
