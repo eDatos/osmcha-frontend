@@ -33,7 +33,7 @@ function NavbarSidebar() {
   const handleLogout = () => {
     clearAuth();
     queryClient.clear();
-    // Custom-OSM (EDATOS-5806): single logout. Clearing the local token is not enough — cascade to
+    // EDATOS-5806: single logout. Clearing the local token is not enough — cascade to
     // OSM's /logout so the OSM session and the CAS SSO session are terminated too; otherwise the
     // next login silently re-authenticates the previous user.
     window.location.assign(osmLogoutUrl);

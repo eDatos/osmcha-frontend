@@ -26,7 +26,7 @@ function User() {
   const handleLogout = () => {
     clearAuth();
     queryClient.clear();
-    // Custom-OSM (EDATOS-5806): single logout — cascade to OSM's /logout so the OSM and CAS SSO
+    // EDATOS-5806: single logout — cascade to OSM's /logout so the OSM and CAS SSO
     // sessions are terminated too (see config/constants.ts:osmLogoutUrl).
     window.location.assign(osmLogoutUrl);
   };

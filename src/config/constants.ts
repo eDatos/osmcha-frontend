@@ -10,7 +10,7 @@ export const osmchaSocialTokenUrl = `${API_URL}/social-auth/`;
 
 export const osmUrl =
   window.env.OSMCHA_OSM_URL || "https://www.openstreetmap.org";
-// Custom-OSM (EDATOS-5806): OSMCha authenticates by delegation through OSM, which in turn is the
+// EDATOS-5806: OSMCha authenticates by delegation through OSM, which in turn is the
 // only CAS client. Logging out must cascade to OSM's /logout so it terminates the OSM session and,
 // from there, the CAS SSO session — otherwise the CAS session stays alive and the next login
 // silently re-authenticates the previous user. Reuses osmUrl, so no extra config is introduced.
