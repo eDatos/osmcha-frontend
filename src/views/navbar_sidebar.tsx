@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { Button } from "../components/button.tsx";
 import { Dropdown } from "../components/dropdown.tsx";
 import { Navbar } from "../components/navbar.tsx";
+import { osmLogoutUrl } from "../config/constants.ts";
 import { useAuth } from "../hooks/useAuth.ts";
 import { getAuthUrl } from "../network/auth.ts";
 import { useAuthStore } from "../stores/authStore.ts";
@@ -32,7 +33,10 @@ function NavbarSidebar() {
   const handleLogout = () => {
     clearAuth();
     queryClient.clear();
-    navigate("/");
+    // Custom-OSM (EDATOS-5806): single logout. Clearing the local token is not enough — cascade to
+    // OSM's /logout so the OSM session and the CAS SSO session are terminated too; otherwise the
+    // next login silently re-authenticates the previous user.
+    window.location.assign(osmLogoutUrl);
   };
 
   const onUserMenuSelect = (arr: Array<any>) => {
