@@ -6,6 +6,8 @@ import { Toaster } from "sonner";
 import { queryClient } from "./query/client.ts";
 
 import "./assets/index.css";
+// EDATOS-5829: styles for the external eDatos navbar (imported after index.css so they win by order)
+import "./assets/edatos-navbar.css";
 
 import { App } from "./app.tsx";
 
