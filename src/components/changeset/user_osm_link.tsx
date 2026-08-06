@@ -1,4 +1,5 @@
 import type React from "react";
+import { osmUrl } from "../../config/constants.ts";
 
 interface UserOSMLinkProps {
   userName?: string;
@@ -13,7 +14,7 @@ export const UserOSMLink = ({
 }: UserOSMLinkProps) => {
   if (!userName) return null;
 
-  const url = `https://www.openstreetmap.org/user/${userName}`;
+  const url = `${osmUrl}/user/${userName}`;
 
   return (
     <a

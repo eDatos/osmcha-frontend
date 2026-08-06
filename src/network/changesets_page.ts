@@ -1,6 +1,7 @@
 import { PAGE_SIZE } from "../config/constants.ts";
 import {
   appendDefaultDate,
+  appendDefaultReviewStatus,
   serializeFiltersToQuery,
 } from "../utils/filters.ts";
 import { api } from "./request.ts";
@@ -12,6 +13,7 @@ export function fetchChangesetsPage(
   nocache?: boolean,
 ) {
   filters = appendDefaultDate(filters);
+  filters = appendDefaultReviewStatus(filters);
   const flatFilters = serializeFiltersToQuery(filters);
 
   const pageParams = nocache

@@ -1,7 +1,10 @@
 import { startOfDay } from "date-fns";
 import React from "react";
 import filters from "../../config/filters.json";
-import { getDefaultFromDate } from "../../utils/filters.ts";
+import {
+  getDefaultFromDate,
+  NOT_REVIEWED_FILTER,
+} from "../../utils/filters.ts";
 import { loadingEnhancer } from "../loading_enhancer.tsx";
 import type { Filter } from "./index.ts";
 import {
@@ -148,6 +151,21 @@ class _FiltersList extends React.PureComponent<Props> {
       );
     }
     if (f.type === "meta") {
+      // EDATOS-5816: show "Not Reviewed" as the default selected value of the Review Status filter
+      // when the user hasn't chosen any review status, exactly like the default "from" date above.
+      // The same default is applied at the query layer (appendDefaultReviewStatus), so it is never
+      // applied invisibly: what the panel shows is what gets filtered.
+      let metaActiveFilters = this.props.filters;
+      if (
+        f.name === "checked_&_harmful" &&
+        !("checked" in metaActiveFilters) &&
+        !("harmful" in metaActiveFilters)
+      ) {
+        metaActiveFilters = {
+          ...metaActiveFilters,
+          checked: NOT_REVIEWED_FILTER,
+        };
+      }
       return (
         <Wrapper
           {...wrapperProps}
@@ -157,7 +175,7 @@ class _FiltersList extends React.PureComponent<Props> {
             {...propsToSend}
             replaceFiltersState={this.props.replaceFiltersState}
             metaOf={f.metaOf}
-            activeFilters={this.props.filters}
+            activeFilters={metaActiveFilters}
           />
         </Wrapper>
       );

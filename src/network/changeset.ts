@@ -78,6 +78,39 @@ export function setHarmful(id: number, harmful: boolean | -1) {
   return api.put(`/changesets/${id}/${action}/`);
 }
 
+// EDATOS-5816: a later changeset that touched the same elements as the one being reverted.
+export interface AffectedChangeset {
+  id: number;
+  user: string;
+  checked: boolean;
+  harmful: boolean | null;
+}
+
+export interface RevertPreview {
+  revert_enabled: boolean;
+  affected_elements_count: number;
+  can_fully_revert: boolean;
+  affected_changesets: AffectedChangeset[];
+}
+
+export interface DiscardRevertResult {
+  detail: string;
+  revert_changeset_id: number | null;
+  reverted_count: number;
+  skipped_conflicts: Array<{ type: string; id: number; reason: string }>;
+}
+
+// EDATOS-5816: dry-run that reports which later changesets would be affected by reverting this one
+// (so the confirmation modal can warn about Not-Reviewed / Good-but-later changesets).
+export function revertPreview(id: number) {
+  return api.get<RevertPreview>(`/changesets/${id}/revert-preview/`);
+}
+
+// EDATOS-5816: mark a changeset as bad and revert its edits on the OWN OSM (best-effort).
+export function setHarmfulRevert(id: number) {
+  return api.put<DiscardRevertResult>(`/changesets/${id}/set-harmful-revert/`);
+}
+
 export function setTag(id: number, tag: any, remove: boolean = false) {
   if (Number.isNaN(parseInt(tag.value, 10))) {
     throw new Error("tag is not a valid number");

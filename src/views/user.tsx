@@ -1,8 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router";
 import { Avatar } from "../components/avatar.tsx";
 import { Button } from "../components/button.tsx";
 import { EditUserDetails } from "../components/user/details.tsx";
+import { osmLogoutUrl } from "../config/constants.ts";
 import { useAuth } from "../hooks/useAuth.ts";
 import { useAuthStore } from "../stores/authStore.ts";
 import { isMobile } from "../utils/isMobile.ts";
@@ -21,13 +21,14 @@ function User() {
   const currentUser = user as UserData | undefined;
   const clearAuth = useAuthStore((s) => s.clearAuth);
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const mobile = isMobile();
 
   const handleLogout = () => {
     clearAuth();
     queryClient.clear();
-    navigate("/");
+    // EDATOS-5806: single logout — cascade to OSM's /logout so the OSM and CAS SSO
+    // sessions are terminated too (see config/constants.ts:osmLogoutUrl).
+    window.location.assign(osmLogoutUrl);
   };
 
   return (
