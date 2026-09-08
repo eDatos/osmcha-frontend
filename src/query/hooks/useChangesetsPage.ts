@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchChangesetsPage } from "../../network/changesets_page.ts";
 import { useAuthStore } from "../../stores/authStore.ts";
+import { retryUnlessUnauthorized } from "../client.ts";
 
 interface ChangesetsPageParams {
   pageIndex: number;
@@ -22,6 +23,6 @@ export function useChangesetsPage({
     },
     enabled: !!token,
     staleTime: 5 * 60 * 1000,
-    retry: 3,
+    retry: retryUnlessUnauthorized,
   });
 }
