@@ -1,5 +1,6 @@
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { withBasePath } from "../config/base_path.ts";
 import "./dropdown.css";
 import { Button } from "./button.tsx";
 
@@ -105,7 +106,7 @@ function DropdownContent({
             <a
               target="_blank"
               rel="noopener noreferrer"
-              href={i.href}
+              href={i.href.startsWith("/") ? withBasePath(i.href) : i.href}
               onClick={(e) => {
                 if (i.href?.startsWith("/")) {
                   // Internal link navigation is handled by react-router, so we need

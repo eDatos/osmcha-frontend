@@ -3,15 +3,17 @@
 
 <head>
   <meta charset="utf-8">
+  <!-- EDATOS-5941: rewritten to the path prefix at container start; must precede every relative URL -->
+  <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="google" value="notranslate">
-  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="favicon.ico">
   <title>OSMCha</title>
   <meta property="og:site_name" content="OSMCha">
   <meta property="og:title" content="OSMCha">
   <meta property="og:description" content="Validation tool for OpenStreetMap">
   <meta name="keywords" content="OpenStreetMap, OSM, validation, changeset, open data, quality assurance">
-  <link rel="preload" href="/env.json" as="fetch" type="application/json" />
+  <link rel="preload" href="env.json" as="fetch" type="application/json" />
   <link href="https://api.mapbox.com/mapbox-assembly/v0.21.0/assembly.min.css" rel="stylesheet">
   <script async defer src="https://api.mapbox.com/mapbox-assembly/v0.21.0/assembly.js"></script>
 </head>
@@ -22,7 +24,7 @@
 
   <div id="root"></div>
   <script type="module">
-    fetch("/env.json")
+    fetch("env.json")
       .then(res => res.json())
       .then(env => { window.env = env; })
       .then(() => {

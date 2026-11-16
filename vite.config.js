@@ -13,6 +13,9 @@ export default defineConfig(({ mode }) => {
   return {
     plugins,
 
+    // EDATOS-5941: relative asset URLs, resolved against the <base href> set at container start.
+    base: "./",
+
     define: {
       "process.env.NODE_ENV": JSON.stringify(env.NODE_ENV || mode),
     },
