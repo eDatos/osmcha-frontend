@@ -1,6 +1,7 @@
 import { diffArrays } from "diff";
 import { useEffect, useState } from "react";
 import thumbsDown from "../assets/thumbs-down.svg";
+import { withBasePath } from "../config/base_path.ts";
 import { osmUrl } from "../config/constants.ts";
 import { useAuth } from "../hooks/useAuth.ts";
 import { flagFeature, unflagFeature } from "../network/changeset.ts";
@@ -205,7 +206,7 @@ function MetadataTable({
             if (element.changeset !== changesetId) {
               return (
                 <td key={element.version}>
-                  <a href={`/changesets/${element.changeset}`}>
+                  <a href={withBasePath(`/changesets/${element.changeset}`)}>
                     {element.changeset}
                   </a>
                 </td>
