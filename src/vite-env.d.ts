@@ -11,6 +11,8 @@ interface RuntimeEnv {
   readonly OSMCHA_NOMINATIM_URL?: string;
   readonly OSMCHA_DEFAULT_FROM_DATE?: string;
   readonly OSMCHA_DEFAULT_TO_DATE?: string;
+  // EDATOS-5941: path prefix behind Traefik's stripprefix (empty at the root).
+  readonly OSMCHA_BASE_PATH?: string;
 }
 
 interface ImportMetaEnv extends RuntimeEnv {}

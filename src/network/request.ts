@@ -1,5 +1,14 @@
 import { API_URL } from "../config/index.ts";
 import { useAuthStore } from "../stores/authStore.ts";
+import { handleUnauthorized } from "../utils/session.ts";
+
+export interface ApiError extends Error {
+  status?: number;
+}
+
+export function isUnauthorized(error: unknown): boolean {
+  return (error as ApiError)?.status === 401;
+}
 
 export function makeApiRequest(
   endpoint: string,
@@ -19,6 +28,12 @@ export function makeApiRequest(
 
 export async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
+    // EDATOS-5926: without this a rejected token stays in localStorage for good, and every refetch
+    // re-triggers the 401 — see CLAUDE.md, "Known gotchas".
+    if (response.status === 401) {
+      void handleUnauthorized();
+    }
+
     // Try to extract error message from server response
     let errorMessage = response.statusText;
 
@@ -35,7 +50,9 @@ export async function handleResponse<T>(response: Response): Promise<T> {
       // If JSON parsing fails, use statusText
     }
 
-    throw new Error(errorMessage || "Request failed");
+    const error: ApiError = new Error(errorMessage || "Request failed");
+    error.status = response.status;
+    throw error;
   }
 
   // Handle 204 No Content

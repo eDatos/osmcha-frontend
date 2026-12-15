@@ -16,6 +16,7 @@ import {
 } from "terra-draw";
 import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 
+import { withBasePath } from "../../config/base_path.ts";
 import { nominatimSearch } from "../../network/nominatim.ts";
 
 const LocationSelect = (props) => {
@@ -74,7 +75,7 @@ const LocationSelect = (props) => {
   useEffect(() => {
     const map = new maplibre.Map({
       container: "geometry-map",
-      style: "/positron.json",
+      style: withBasePath("/positron.json"),
     });
 
     map.setMaxPitch(0);
