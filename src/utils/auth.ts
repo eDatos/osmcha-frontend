@@ -1,7 +1,6 @@
 import { toast } from "sonner";
 import { postFinalTokensOSMCha } from "../network/auth.ts";
 import { useAuthStore } from "../stores/authStore.ts";
-import { clearReauthGuard } from "./session.ts";
 
 /**
  * Completes OAuth login flow by exchanging code for token.
@@ -21,8 +20,6 @@ export async function completeOAuthLogin(code: string) {
 
     // Save to Zustand store (persists to localStorage under "auth" key)
     useAuthStore.getState().setToken(token);
-    // EDATOS-5926: re-arm the one-shot re-login bounce for the rest of this tab session.
-    clearReauthGuard();
 
     toast.success("Login Successful");
 
