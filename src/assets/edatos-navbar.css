@@ -1,0 +1,37 @@
+/* EDATOS-5829: external eDatos navbar (MetamacNavBar) — reserves space above the OSMCha navbar. */
+/* It is an ADDITION (it does not replace the OSMCha navbar). Imported after index.css in index.tsx */
+/* so these rules win by cascade order (no !important). The container + loader live in index.html. */
+:root {
+  --edatos-navbar-height: 70px;
+}
+
+#edatos-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--edatos-navbar-height);
+  z-index: 2000;
+}
+
+body {
+  padding-top: var(--edatos-navbar-height);
+}
+
+/* The app uses full-viewport heights; subtract the external bar so nothing is clipped. */
+.changesets-list {
+  height: calc(100vh - 55px - var(--edatos-navbar-height));
+}
+
+/* Other full-viewport panes (About, Filters): subtract the external bar too. */
+.about-page-height,
+.changesets-filters {
+  height: calc(100vh - var(--edatos-navbar-height));
+}
+
+@media only screen and (max-width: 800px) {
+  .app-sidebar,
+  .app-main {
+    height: calc(100vh - var(--edatos-navbar-height));
+  }
+}
