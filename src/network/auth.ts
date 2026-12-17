@@ -1,4 +1,5 @@
 import { osmchaSocialTokenUrl } from "../config/constants.ts";
+import { clearReauthGuard } from "../utils/session.ts";
 import { api, handleResponse } from "./request.ts";
 
 export async function postFinalTokensOSMCha(code: string) {
@@ -24,8 +25,12 @@ export function getAuthUrl(): Promise<{ auth_url: string }> {
   return api.post("/social-auth/");
 }
 
-export function fetchUserDetails() {
-  return api.get("/users/");
+export async function fetchUserDetails() {
+  const user = await api.get("/users/");
+  // EDATOS-5926: only now is the token known to be valid; re-arming the one-shot re-login bounce any
+  // earlier loops OSM -> CAS -> app when the backend also rejects the new token.
+  clearReauthGuard();
+  return user;
 }
 
 export function updateUserDetails(
